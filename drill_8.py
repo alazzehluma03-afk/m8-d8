@@ -9,9 +9,8 @@ into TalentLMS → Module 8 → Core Skills Drill.
 
 import numpy as np
 import weaviate
-from sentence_transformers import SentenceTransformer
 
-_model = None
+
 def embed_text(text: str) -> np.ndarray:
     """Return a 384-dim float32 numpy vector for the input string.
 
@@ -22,14 +21,9 @@ def embed_text(text: str) -> np.ndarray:
         model = SentenceTransformer("all-MiniLM-L6-v2")
         v = model.encode(text, convert_to_numpy=True).astype(np.float32)
     """
-    #  load all-MiniLM-L6-v2 (consider loading once at module level for speed)
-    #  encode the text and return as float32 numpy array of shape (384,)
-    global _model
-    if _model is None:
-        _model = SentenceTransformer("all-MiniLM-L6-v2")
-    
-    v = _model.encode(text, convert_to_numpy=True)
-    return v.astype(np.float32)
+    # TODO: load all-MiniLM-L6-v2 (consider loading once at module level for speed)
+    # TODO: encode the text and return as float32 numpy array of shape (384,)
+    raise NotImplementedError("embed_text is not yet implemented")
 
 
 def weaviate_ready(url: str) -> bool:
@@ -38,12 +32,8 @@ def weaviate_ready(url: str) -> bool:
     Wrap in try/except so a non-running Weaviate returns False rather than
     raising a connection error.
     """
-    #  try weaviate.Client(url).is_ready(); return False on any exception
-    try:
-        client = weaviate.Client(url)
-        return client.is_ready()
-    except Exception:
-        return False
+    # TODO: try weaviate.Client(url).is_ready(); return False on any exception
+    raise NotImplementedError("weaviate_ready is not yet implemented")
 
 
 def ingest_corpus(client: weaviate.Client, class_name: str, items: list[dict]) -> int:
@@ -59,37 +49,8 @@ def ingest_corpus(client: weaviate.Client, class_name: str, items: list[dict]) -
     Verify the count via:
       client.query.aggregate(class_name).with_meta_count().do()
     """
-    #  if class_name not in client.schema, create it (vectorizer "none")
-    #  batch-add each item with vector=item["vector"]
-    #  flush the batch
-    #  query the aggregate count and return it
-    
-    if not client.schema.exists(class_name):
-        class_obj = {
-            "class": class_name,
-            "vectorizer": "none",
-            "properties": [
-                {"name": "title", "dataType": ["text"]},
-                {"name": "text", "dataType": ["text"]}
-            ]
-        }
-        client.schema.create_class(class_obj)
-
-    with client.batch(batch_size=100) as batch:
-        for item in items:
-            properties = {
-                "title": item["title"],
-                "text": item["text"]
-            }
-            vector = item["vector"]
-            batch.add_data_object(
-                data_object=properties,
-                class_name=class_name,
-                vector=vector
-            )
-            
-    client.batch.flush()
-
-    result = client.query.aggregate(class_name).with_meta_count().do()
-    count = result["data"]["Aggregate"][class_name][0]["meta"]["count"]
-    return int(count)
+    # TODO: if class_name not in client.schema, create it (vectorizer "none")
+    # TODO: batch-add each item with vector=item["vector"]
+    # TODO: flush the batch
+    # TODO: query the aggregate count and return it
+    raise NotImplementedError("ingest_corpus is not yet implemented")
